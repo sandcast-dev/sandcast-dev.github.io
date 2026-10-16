@@ -1,0 +1,480 @@
+---
+import Layout from '~/layouts/PageLayout.astro';
+import { Image } from 'astro:assets';
+
+import Hero from '~/components/widgets/Hero.astro';
+import Steps from '~/components/widgets/Steps.astro';
+import CallToAction from '~/components/widgets/CallToAction.astro';
+
+import heroImage from '~/assets/sandcast/hero-sandcastle.png';
+
+const GITHUB = 'https://github.com/sandcast-dev/sandcast';
+const DOCS = '/docs/';
+
+const metadata = {
+  title: 'sandcast — Your project, cast into a sandbox image',
+  ignoreTitleTemplate: true,
+};
+
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+const pillars = [
+  {
+    art: `${base}/sandcast/features/project.svg`,
+    title: 'Your project',
+    body: 'Start from your project files and capture the tools it needs. Review the choices before they become a manifest.',
+  },
+  {
+    art: `${base}/sandcast/features/tools.svg`,
+    title: 'Your tools',
+    body: 'Inspect the base image, keep what already fits, and install the tools or versions that are missing.',
+  },
+  {
+    art: `${base}/sandcast/features/workflow.svg`,
+    title: 'Your workflow',
+    body: 'Bring your familiar shell, prompt and selected agent tools. Keep the setup in version control.',
+  },
+];
+
+const flow = [
+  {
+    n: 1,
+    title: 'Capture',
+    cmd: '/sandcast-capture',
+    caption: 'Review proposals, write the manifest',
+    tag: 'Claude Code',
+    icon: 'sandstone-capture.png',
+  },
+  { n: 2, title: 'Lock', cmd: 'sandcast lock', caption: 'Pin tool versions and checksums', icon: 'sandstone-lock.png' },
+  {
+    n: 3,
+    title: 'Plan',
+    cmd: 'sandcast plan',
+    caption: 'Probe the base image, write the plan',
+    icon: 'sandstone-plan.png',
+  },
+  {
+    n: 4,
+    title: 'Build',
+    cmd: 'sandcast build --verify',
+    caption: 'Build the image, verify components',
+    icon: 'sandstone-build.png',
+    assistCmd: '/sandcast-build',
+    assist: 'Claude Code · repairs & promotes fragments',
+  },
+];
+
+const openshellItems = [
+  {
+    title: 'Profiles adapted to your image',
+    body: 'sandcast rewrites each provider profile binary path to the one inside your built image, and flags any profile whose binaries do not resolve.',
+  },
+  {
+    title: 'Imported, then attached at runtime',
+    body: 'Import the profiles, create providers and attach them when you start the sandbox. OpenShell applies the runtime network controls.',
+  },
+  {
+    title: 'Or a plain container',
+    body: 'A plain container target is also available for podman or docker, with an allowed-domains list.',
+  },
+];
+---
+
+<Layout metadata={metadata}>
+  <!-- Hero -->
+  <Hero
+    tagline="Sandbox image builder"
+    actions={[
+      { variant: 'primary', text: 'Get started', href: '#get-started', icon: 'tabler:rocket' },
+      { text: 'Read the guides', href: DOCS, icon: 'tabler:book' },
+    ]}
+  >
+    <Fragment slot="title">
+      Build a sandbox.<br /><span class="text-accent">Make it yours.</span>
+    </Fragment>
+
+    <Fragment slot="subtitle">
+      Bring your project, tools and shell into a sandbox image. A guided capture proposes what to include; the CLI
+      plans, builds and verifies it again from committed inputs.
+    </Fragment>
+
+    <Fragment slot="image">
+      <Image
+        src={heroImage}
+        alt=""
+        widths={[480, 768, 1024, 1448]}
+        sizes="(min-width: 1024px) 560px, (min-width: 768px) 46vw, 100vw"
+        width={1448}
+        height={1086}
+        format="webp"
+        quality={88}
+        loading="eager"
+        decoding="async"
+        fetchpriority="high"
+        class="mx-auto w-full max-w-xl"
+      />
+    </Fragment>
+  </Hero>
+
+  <!-- Why -->
+  <section id="why" class="scroll-mt-16">
+    <div class="mx-auto max-w-5xl px-4 py-16 sm:px-6 md:py-20">
+      <p class="text-sm font-semibold uppercase tracking-wider text-link">Why sandcast</p>
+      <h2 class="mt-3 font-heading text-3xl font-bold tracking-tight text-heading md:text-4xl">
+        A sandbox that mirrors how you actually work.
+      </h2>
+      <p class="mt-5 max-w-3xl text-lg leading-relaxed text-muted">
+        Agents and CI runs are safest inside a sandbox, but a generic image rarely has your languages, your tools or
+        your shell. sandcast reads your project and your host, proposes a tailored image, and records the result as a
+        manifest, a lockfile and a few fragments you commit. Rebuilds are deterministic from those inputs: the same
+        manifest, lockfile, base image digest and platform produce the same plan, with no agent in the build loop.
+      </p>
+    </div>
+  </section>
+
+  <!-- Three pillars -->
+  <section class="bg-[var(--color-sky)] dark:bg-[var(--color-ocean-deep)]">
+    <div class="mx-auto max-w-7xl px-4 py-16 sm:px-6 md:py-20">
+      <div class="grid gap-10 md:grid-cols-3 md:gap-8">
+        {
+          pillars.map((p) => (
+            <div class="flex flex-col items-start gap-4 md:items-center md:text-center">
+              <img src={p.art} alt="" width="72" height="72" class="h-16 w-16" loading="lazy" decoding="async" />
+              <h3 class="font-heading text-xl font-bold text-heading">{p.title}</h3>
+              <p class="text-base leading-relaxed text-muted">{p.body}</p>
+            </div>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <!-- Capture + Build -->
+  <section id="capture-build" class="scroll-mt-16">
+    <div class="mx-auto max-w-7xl px-4 py-16 sm:px-6 md:py-20">
+      <div class="mx-auto max-w-3xl text-center">
+        <h2 class="font-heading text-3xl font-bold tracking-tight text-heading md:text-4xl">
+          Capture what you need. Build from what you commit.
+        </h2>
+        <p class="mt-4 text-lg leading-relaxed text-muted">
+          A guided capture helps you choose your environment. The CLI turns the resulting files into an image you can
+          plan, build and verify again.
+        </p>
+      </div>
+
+      <!-- Pipeline overview (Open Workbench) -->
+      <div class="mt-12">
+        <!-- Steps panel (full width) -->
+        <div class="rounded-3xl bg-[var(--color-sky)] p-6 dark:bg-white/5 sm:p-8">
+          <ol class="flex flex-col gap-8 sm:flex-row sm:items-start sm:gap-2">
+            {
+              flow.map((s, i) => (
+                <li class="contents">
+                  <div class="flex flex-1 flex-col items-center text-center">
+                    <div class="flex h-24 items-center justify-center">
+                      <img
+                        src={`${base}/sandcast/flow/${s.icon}`}
+                        alt=""
+                        width="96"
+                        height="96"
+                        class="h-20 w-20 object-contain"
+                        loading="lazy"
+                        decoding="async"
+                      />
+                    </div>
+                    <div class="mt-3 flex items-center justify-center gap-2">
+                      <span class="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-action text-xs font-semibold text-white">
+                        {s.n}
+                      </span>
+                      <span class="font-heading text-base font-bold text-heading">{s.title}</span>
+                    </div>
+                    <code class="mt-3 inline-block whitespace-nowrap rounded-md bg-ocean px-2.5 py-1.5 font-mono text-xs text-sky">
+                      {s.cmd}
+                    </code>
+                    <p class="mt-2 max-w-[24ch] text-xs leading-snug text-muted">{s.caption}</p>
+                    {s.tag && (
+                      <span class="mt-2 rounded bg-[var(--color-sand)]/40 px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-ocean">
+                        {s.tag}
+                      </span>
+                    )}
+                    {s.assistCmd && (
+                      <div class="mt-2 flex flex-col items-center gap-1">
+                        <code class="rounded bg-ocean/10 px-1.5 py-0.5 font-mono text-[11px] text-ocean dark:bg-white/10 dark:text-sky">
+                          {s.assistCmd}
+                        </code>
+                        <span class="max-w-[22ch] text-[10px] leading-snug text-muted">{s.assist}</span>
+                      </div>
+                    )}
+                  </div>
+                  {i < flow.length - 1 && (
+                    <div
+                      class="flex h-24 shrink-0 items-center justify-center self-start text-terracotta"
+                      aria-hidden="true"
+                    >
+                      <svg
+                        class="h-5 w-5 rotate-90 sm:rotate-0"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="2.5"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                      >
+                        <path d="M5 12h14M13 6l6 6-6 6" />
+                      </svg>
+                    </div>
+                  )}
+                </li>
+              ))
+            }
+          </ol>
+        </div>
+
+        <!-- built image, then outputs below -->
+        <div class="mt-8 flex flex-col items-center gap-5">
+          <div
+            class="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-wide text-muted"
+            aria-hidden="true"
+          >
+            <span class="text-terracotta">
+              <svg
+                class="h-5 w-5 rotate-90"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2.5"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <path d="M5 12h14M13 6l6 6-6 6"></path>
+              </svg>
+            </span>
+            built image
+          </div>
+          <div class="grid w-full gap-4 sm:grid-cols-2">
+            <!-- OpenShell -->
+            <div
+              class="rounded-2xl border border-[var(--color-line)] bg-paper p-5 dark:border-white/10 dark:bg-white/5"
+            >
+              <div class="flex items-center gap-3">
+                <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-ocean p-2">
+                  <img
+                    src={`${base}/sandcast/flow/openshell-mark-mono-white.svg`}
+                    alt=""
+                    width="24"
+                    height="24"
+                    class="h-5 w-5"
+                  />
+                </span>
+                <span class="font-heading text-lg font-bold text-heading">OpenShell</span>
+              </div>
+              <code
+                class="mt-3 inline-block whitespace-nowrap rounded-md bg-ocean px-2.5 py-1.5 font-mono text-xs text-sky"
+                >sandcast profiles import</code
+              >
+              <p class="mt-2 text-xs leading-snug text-muted">Adapted profiles, imported at a scope</p>
+            </div>
+            <!-- Runtime container image -->
+            <div
+              class="rounded-2xl border border-[var(--color-line)] bg-paper p-5 dark:border-white/10 dark:bg-white/5"
+            >
+              <div class="flex items-center gap-3">
+                <img
+                  src={`${base}/sandcast/flow/sandstone-container.png`}
+                  alt=""
+                  width="40"
+                  height="40"
+                  class="h-9 w-9 shrink-0 object-contain"
+                  loading="lazy"
+                  decoding="async"
+                />
+                <span class="font-heading text-lg font-bold leading-tight text-heading">Runtime container image</span>
+              </div>
+              <p class="mt-3 text-xs leading-snug text-muted">
+                Run under podman, docker or Kubernetes, with an allowed-domains list
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Getting started -->
+  <Steps
+    id="get-started"
+    title="Start with a project you know."
+    tagline="Getting started"
+    items={[
+      {
+        title: 'Build the CLI from source',
+        description:
+          'Clone the repository and build the binary:<pre class="mt-2 overflow-x-auto rounded-lg bg-ocean p-3 font-mono text-sm text-sky"><code>git clone https://github.com/sandcast-dev/sandcast.git\ncd sandcast\nmake build</code></pre>',
+        icon: 'tabler:package',
+      },
+      {
+        title: 'Install the capture skills',
+        description:
+          'Place the resulting <code class="rounded bg-ocean/10 px-1 font-mono text-sm dark:bg-white/10">sandcast</code> binary on your PATH, then install its skills so Claude Code can discover them:<pre class="mt-2 overflow-x-auto rounded-lg bg-ocean p-3 font-mono text-sm text-sky"><code>sandcast skills install</code></pre>',
+        icon: 'tabler:plug',
+      },
+      {
+        title: 'Capture, then build',
+        description:
+          'Open your own project in Claude Code and run <code class="rounded bg-ocean/10 px-1 font-mono text-sm dark:bg-white/10">/sandcast-capture</code>. Continue with the lock, plan and build commands. If a component has no installer, run <code class="rounded bg-ocean/10 px-1 font-mono text-sm dark:bg-white/10">/sandcast-build</code> to write and repair its layer, then promote a reusable fragment. Prefer to write the manifest yourself? Start from a hand-written manifest and follow the build guide.',
+        icon: 'tabler:rocket',
+      },
+    ]}
+  >
+    <Fragment slot="image">
+      <Image
+        src={heroImage}
+        alt=""
+        widths={[480, 768]}
+        sizes="(min-width: 768px) 40vw, 100vw"
+        width={768}
+        height={576}
+        format="webp"
+        quality={85}
+        loading="lazy"
+        class="mx-auto w-full max-w-md"
+      />
+    </Fragment>
+  </Steps>
+
+  <!-- OpenShell -->
+  <section id="openshell" class="scroll-mt-16 bg-[var(--color-sky)] dark:bg-[var(--color-ocean-deep)]">
+    <div class="mx-auto max-w-7xl px-4 py-16 sm:px-6 md:py-20">
+      <div class="grid items-center gap-10 lg:grid-cols-2 lg:gap-16">
+        <!-- Left: profile adaptation visual -->
+        <div class="order-last lg:order-first">
+          <div
+            class="rounded-2xl border border-[var(--color-line)] bg-paper p-6 shadow-sm dark:border-white/10 dark:bg-white/5"
+          >
+            <p class="text-xs font-semibold uppercase tracking-wide text-muted">Profile adaptation</p>
+            <div class="mt-4 space-y-2 font-mono text-xs">
+              <span class="text-muted">upstream profile</span>
+              <code
+                class="block overflow-x-auto rounded-md bg-[var(--color-sky)] px-3 py-2 text-ocean dark:bg-white/10 dark:text-sky"
+                >binary: go</code
+              >
+            </div>
+            <div class="my-3 flex items-center gap-2 text-terracotta">
+              <svg
+                class="h-4 w-4 rotate-90"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2.5"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <path d="M5 12h14M13 6l6 6-6 6"></path>
+              </svg>
+              <span class="text-[11px] font-semibold uppercase tracking-wide text-muted">adapted to your image</span>
+            </div>
+            <div class="space-y-2 font-mono text-xs">
+              <span class="text-muted">in the built image</span>
+              <code class="block overflow-x-auto rounded-md bg-ocean px-3 py-2 text-sky"
+                >binaries: /opt/mise/installs/go/1.27.2/bin/go</code
+              >
+            </div>
+            <div
+              class="mt-5 flex items-center gap-2 rounded-lg bg-[var(--color-success)]/10 px-3 py-2 text-xs font-medium text-[var(--color-success)]"
+            >
+              <svg class="h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="currentColor"
+                ><path d="M9 16.2 4.8 12l-1.4 1.4L9 19 21 7l-1.4-1.4z"></path></svg
+              >
+              imported, then providers attached at runtime
+            </div>
+          </div>
+        </div>
+
+        <!-- Right: copy + items -->
+        <div>
+          <p class="text-sm font-semibold uppercase tracking-wider text-link">OpenShell</p>
+          <h2 class="mt-3 font-heading text-3xl font-bold tracking-tight text-heading md:text-4xl">
+            An image with profiles that fit.
+          </h2>
+          <p class="mt-4 text-lg leading-relaxed text-muted">
+            sandcast produces the image and the adapted profile set. The runtime that starts the sandbox imports the
+            profiles, creates providers and attaches them.
+          </p>
+          <ul class="mt-8 space-y-6">
+            {
+              openshellItems.map((it) => (
+                <li class="flex gap-4">
+                  <span class="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[var(--color-success)] text-white">
+                    <svg class="h-4 w-4" viewBox="0 0 24 24" fill="currentColor">
+                      <path d="M9 16.2 4.8 12l-1.4 1.4L9 19 21 7l-1.4-1.4z" />
+                    </svg>
+                  </span>
+                  <div>
+                    <h3 class="font-heading text-base font-bold text-heading">{it.title}</h3>
+                    <p class="mt-1 text-sm leading-relaxed text-muted">{it.body}</p>
+                  </div>
+                </li>
+              ))
+            }
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Demos -->
+  <section id="demos" class="scroll-mt-16">
+    <div class="mx-auto max-w-7xl px-4 py-16 sm:px-6 md:py-20">
+      <div class="mx-auto max-w-3xl text-center">
+        <p class="text-sm font-semibold uppercase tracking-wider text-link">Demos</p>
+        <h2 class="mt-3 font-heading text-3xl font-bold tracking-tight text-heading md:text-4xl">See it in motion.</h2>
+        <p class="mt-4 text-lg leading-relaxed text-muted">
+          A short walkthrough of a capture and a build. More recordings are on the way.
+        </p>
+      </div>
+
+      <!-- Primary recording placeholder -->
+      <div class="mx-auto mt-10 max-w-4xl">
+        <div
+          class="flex aspect-video w-full flex-col items-center justify-center gap-3 rounded-2xl border border-dashed border-[var(--color-line)] bg-paper text-center dark:border-white/15 dark:bg-white/5"
+        >
+          <span class="flex h-14 w-14 items-center justify-center rounded-full bg-action text-white shadow-lg">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"
+              ><path d="M8 5v14l11-7z"></path></svg
+            >
+          </span>
+          <p class="font-heading text-lg font-semibold text-heading">Walkthrough recording coming soon</p>
+          <p class="max-w-md text-sm text-muted">This slot will hold the first capture-to-build screencast.</p>
+        </div>
+      </div>
+
+      <!-- Demo cards (placeholders) -->
+      <div class="mt-8 grid gap-6 md:grid-cols-3">
+        {
+          [
+            { t: 'Capture a Go and Python project', d: 'From project files and host tools to a reviewed manifest.' },
+            { t: 'Build and verify', d: 'Probe the base image, install only what is missing, verify each component.' },
+            { t: 'Import OpenShell profiles', d: 'Adapt profiles to the image and import them at a chosen scope.' },
+          ].map((c) => (
+            <div class="rounded-2xl border border-[var(--color-line)] bg-paper p-5 dark:border-white/10 dark:bg-white/5">
+              <div class="mb-3 flex aspect-video items-center justify-center rounded-lg bg-[var(--color-sky)] text-muted dark:bg-white/5">
+                <span class="text-xs uppercase tracking-wider">Demo coming soon</span>
+              </div>
+              <h3 class="font-heading text-base font-bold text-heading">{c.t}</h3>
+              <p class="mt-1 text-sm text-muted">{c.d}</p>
+            </div>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <!-- Final CTA -->
+  <CallToAction
+    actions={[
+      { variant: 'primary', text: 'Read the guides', href: DOCS, icon: 'tabler:book' },
+      { text: 'View on GitHub', href: GITHUB, target: '_blank', icon: 'tabler:brand-github' },
+    ]}
+    title="Cast your project into a sandbox."
+    subtitle="Capture your environment, commit the inputs, and rebuild the image anywhere."
+  />
+</Layout>

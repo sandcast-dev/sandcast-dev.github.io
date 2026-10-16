@@ -1,0 +1,26 @@
+---
+// sandcast wordmark logo. Colour variant on light backgrounds, white-mono on
+// dark. Rendered at ~40px height per the brand kit (header width 160-184px).
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+---
+
+<span class="self-center inline-flex items-center" aria-label="sandcast home">
+  <img
+    src={`${base}/sandcast/logos/logo-horizontal-color.svg`}
+    width="509"
+    height="128"
+    alt="sandcast"
+    class="block h-9 w-auto md:h-10 dark:hidden"
+    loading="eager"
+    decoding="async"
+  />
+  <img
+    src={`${base}/sandcast/logos/logo-horizontal-mono-white.svg`}
+    width="509"
+    height="128"
+    alt="sandcast"
+    class="hidden h-9 w-auto md:h-10 dark:block"
+    loading="eager"
+    decoding="async"
+  />
+</span>
