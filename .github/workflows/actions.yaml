@@ -9,6 +9,11 @@ on:
     branches:
       - main
 
+  # The guide lives in sandcast-dev/sandcast, so a change there does not start this
+  # workflow. The daily run publishes the current version.
+  schedule:
+    - cron: '23 4 * * *'
+
   workflow_dispatch:
 
 permissions:
@@ -59,6 +64,41 @@ jobs:
 
       - name: Build application
         run: npm run build
+
+      # The sandcast Guide is served under /docs/. It is checked out after the website is
+      # built, so its files do not take part in that build.
+      - name: Checkout the sandcast Guide
+        uses: actions/checkout@v4
+        with:
+          repository: sandcast-dev/sandcast
+          ref: main
+          path: guide-src
+          # Antora reads the pages from the git repository.
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Setup uv
+        uses: astral-sh/setup-uv@v6
+        with:
+          enable-cache: false
+
+      - name: Build the sandcast Guide
+        working-directory: guide-src/docs/guide
+        env:
+          # Only the PDF export needs the browser.
+          PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: '1'
+        run: |
+          make site
+          uv run --quiet tools/guide/leakcheck.py build/site
+
+      - name: Add the guide to the website
+        run: |
+          test ! -e dist/docs
+          cp -R guide-src/docs/guide/build/site dist/docs
+          test -f dist/docs/guide/index.html
+          # The guide's theme expects an icon but does not contain one.
+          mkdir -p dist/docs/_/img
+          cp dist/favicon.ico dist/docs/_/img/favicon.ico
 
       - name: Upload Pages artifact
         if: github.event_name != 'pull_request'
